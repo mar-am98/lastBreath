@@ -16,10 +16,11 @@ function Scene({ children }: { children: React.ReactNode }) {
         makeDefault
         target={[0, -4, 0]}
         maxPolarAngle={Math.PI / 2 - 0.05}
+        // enableRotate={false}
       />
       
       <Sparkles
-        count={600}
+        count={2000}
         scale={[100, 100, 100]}
         size={6}
         speed={0.4}
@@ -32,6 +33,10 @@ function Scene({ children }: { children: React.ReactNode }) {
         intensity={1.5}
         castShadow
         shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-25}
+        shadow-camera-right={25}
+        shadow-camera-top={25}
+        shadow-camera-bottom={-25}
       />
       
       {children}
