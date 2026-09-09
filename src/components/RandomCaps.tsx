@@ -3,7 +3,7 @@ import { GROUND_RADIUS, type CapsuleData } from "../types"
 function RandomCaps(): CapsuleData[] {
   const list: CapsuleData[] = []
   const fakeCapsule = new Set<number>()
-  const CAPSULE_COUNT = 12
+  const CAPSULE_COUNT = 20
   const GROUND_Y = -8.0 
 
   while (fakeCapsule.size < 2) {
@@ -12,9 +12,9 @@ function RandomCaps(): CapsuleData[] {
 
   for (let i = 0; i < CAPSULE_COUNT; i++) {
     const angle = Math.random() * Math.PI * 2
-    const distanceOffset = 4 + Math.random() * 26
+    const distanceOffset = 15 + Math.random() * 30
     const distance = GROUND_RADIUS + distanceOffset
-    const height = GROUND_Y + (2 + Math.random() * 22)
+    const height = GROUND_Y + (4 + Math.random() * 22)
 
     const x = Math.sin(angle) * distance
     const y = height
@@ -23,7 +23,7 @@ function RandomCaps(): CapsuleData[] {
     const isFake = fakeCapsule.has(i)
 
     const total3DDistance = Math.sqrt(x * x + (y - GROUND_Y) * (y - GROUND_Y) + z * z)
-    const maxPossibleDist = GROUND_RADIUS + 30
+    const maxPossibleDist = GROUND_RADIUS + 45
     const normalizedDist = Math.min(1, Math.max(0, (total3DDistance - GROUND_RADIUS) / (maxPossibleDist - GROUND_RADIUS)))
 
     const energyValue = isFake

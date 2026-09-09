@@ -26,14 +26,15 @@ export function useZoneStatus() {
     const inSafeZone = isOnGround && !isFloating
     setSafeZone(inSafeZone)
 
-    decStation(0.1 * delta)
+    const stationDecayRate = isFloating ? 0.15 : 0.4
+    decStation(stationDecayRate * delta)
 
     if (inSafeZone) {
-      incOx(4 * delta)
+      incOx(5 * delta)
     } else if (isFloating) {
-      decOx(1.5 * delta)
+      decOx(4 * delta)
     }
-
+    
     return distanceFromCenter
   }
 }

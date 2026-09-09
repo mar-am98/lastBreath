@@ -8,7 +8,7 @@ export const Controls = {
   right: 'right',
 } as const;
 
-export const GROUND_RADIUS = 15
+export const GROUND_RADIUS = 20
 
 export interface CapsuleData {
   id: string

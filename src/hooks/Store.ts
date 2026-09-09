@@ -20,6 +20,7 @@ interface GameState {
   carriedEnergy: number
   addCarriedEnergy: (amount: number) => void
   depositEnergyToStation: () => void
+  restart: ()=> void
 }
 
 export const GameStore = create<GameState>((set) => ({
@@ -76,4 +77,16 @@ export const GameStore = create<GameState>((set) => ({
         carriedEnergy: 0,
       }
     }),
+  
+  restart: ()=>
+    set({
+      oxygen: 100,
+      stationEnergy: 80,
+      isSafeZone: true,
+      isFloating: false,
+      gameOver: false,
+      playerPosition: [0, -9.2, 0],
+      collectedCaps: [],
+      carriedEnergy: 0,
+    })
 }))

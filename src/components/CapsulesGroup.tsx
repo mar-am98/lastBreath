@@ -8,16 +8,20 @@ interface Props {
 }
 
 export function CapsulesGroup({ groupRef }: Props) {
-  const capsules = useCapsules(groupRef)
+  const { capsules, collectingIds, markFullyCollected } = useCapsules(groupRef)
   const collectedCaps = GameStore((state) => state.collectedCaps)
 
   return (
     <group>
-      {capsules.map(
-        (cap) =>
-          !collectedCaps.includes(cap.id) && (
-            <EnergyCapsule key={cap.id} data={cap} />
-          )
+      {capsules.map((cap) =>
+        !collectedCaps.includes(cap.id) && (
+          <EnergyCapsule
+            key={cap.id}
+            data={cap}
+            isCollecting={collectingIds.has(cap.id)}
+            onCollected={() => markFullyCollected(cap.id)}
+          />
+        )
       )}
     </group>
   )

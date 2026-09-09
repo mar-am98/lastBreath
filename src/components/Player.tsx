@@ -1,23 +1,25 @@
 import * as THREE from "three"
 import { useGLTF } from "@react-three/drei"
 import { useFrame } from "@react-three/fiber"
-import { useRef, useEffect, useState } from "react"
+import { useEffect, useState, forwardRef } from "react"
 import { useMovement } from "../hooks/useMovement"
 import { useZoneStatus } from "../hooks/useZoneStatus"
 import { GameStore } from "../hooks/Store"
 import { useEdge } from "../hooks/useEdge"
 import { OxygenShow, SpaceClick } from "./HtmlForPlayer"
 import { usePlayerFloat } from "../hooks/usePlayerFloat"
-import { CapsulesGroup } from "./CapsulesGroup"
 
-const astronaut = "/cute_astronaut.glb"
+const astronaut = "./cute_astronaut.glb"
 useGLTF.preload(astronaut)
 
 const BASE_Y = -9.2
 
-function Player() {
+interface PlayerProps {
+  isPlaying?: boolean
+}
+
+const Player = forwardRef<THREE.Group, PlayerProps>(({ isPlaying = true }, ref)=> {
   const { scene } = useGLTF(astronaut)
-  const groupRef = useRef<THREE.Group>(null)
 
   const isFloating = GameStore((state) => state.isFloating)
   const setIsFloating = GameStore((state) => state.setIsFloating)
@@ -36,6 +38,8 @@ function Player() {
     })
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!isPlaying) return;
+
       if (e.code === "Space") {
         if (isAtEdge && !isFloating) {
           setIsFloating(true)
@@ -45,18 +49,22 @@ function Player() {
 
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [scene, isAtEdge, isFloating, setIsFloating])
+  }, [scene, isAtEdge, isFloating, setIsFloating, isPlaying])
 
   const speed = isFloating ? 0.06 : 0.15
+  const groupRef = ref as React.RefObject<THREE.Group>
 
   const updateMovement = useMovement(groupRef, speed)
   const updateZoneStatus = useZoneStatus()
   const applyEdgeBoundary = useEdge()
 
   usePlayerFloat(groupRef, isFloating)
+  const gameOver = GameStore((state) => state.gameOver)
 
   useFrame((_, delta) => {
-    if (!groupRef.current) return
+    if (!groupRef || !groupRef.current) return
+
+    if (!isPlaying || gameOver) return
 
     updateMovement(delta)
     const distanceFromCenter = updateZoneStatus(groupRef, delta)
@@ -79,17 +87,13 @@ function Player() {
   })
 
   return (
-    <>
-      <group ref={groupRef} position={[0, BASE_Y, 0]}>
-        <primitive object={scene} scale={0.8} />
+    <group ref={groupRef} position={[0, BASE_Y, 0]}>
+      <primitive object={scene} scale={0.8} />
 
-        {isAtEdge && !isFloating && <SpaceClick />}
-
-        {showOxygen && <OxygenShow />}
-      </group>
-      <CapsulesGroup groupRef={groupRef} />
-    </>
+      {isPlaying && isAtEdge && !isFloating && <SpaceClick />}
+      {isPlaying && showOxygen && <OxygenShow />}
+    </group>
   )
-}
+})
 
 export default Player
